@@ -1,6 +1,6 @@
 {
  "version": 1,
- "savedAt": "2026-11-13T14:29:24.366Z",
+ "savedAt": "2026-12-01T12:52:49.519Z",
  "meta": {
   "kicker": "Personal Toolkit",
   "kickerUrl": "https://github.com/shelleytaiwan/my-tools-entry",
@@ -69,6 +69,10 @@
       {
        "repo": "feedback_generator",
        "name": "評語報告產生器"
+      },
+      {
+       "repo": "timer",
+       "name": "計時器"
       }
      ]
     }
@@ -101,8 +105,8 @@
      "name": "情境任務對話",
      "items": [
       {
-       "name": "我的手帳",
-       "repo": "my-schedule"
+       "repo": "my-schedule",
+       "name": "我的手帳"
       },
       {
        "repo": "milktea",
@@ -510,7 +514,7 @@
      "name": "音訊工具",
      "items": [
       {
-       "repo": "image-studio",
+       "repo": "audio-to-text",
        "name": "音檔轉文字"
       },
       {
