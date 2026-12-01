@@ -173,7 +173,7 @@
   }
 
   /* 手機與平板：五個圈一定要剛好放進一頁（依寬、高取較小者），四周留少許白 */
-  @media (max-width: 1024px), (hover: none) and (pointer: coarse){
+  @media all{
     html, body{ height:100%; }
     body{ padding-inline: 0; }
     .page:not(.explore){
@@ -186,13 +186,13 @@
       justify-content: space-between;
     }
     header{ gap: 1vh; }
-    h1{ font-size: min(6.2vw, 4.6vh); }
+    h1{ font-size: min(5.6vw, 4vh); }
     .kicker{ font-size: clamp(11px, min(2.6vw, 1.8vh), 14px); }
 
     /* 平板／橫放：3 + 2 排列（和電腦版相同） */
     .rings-grid{
       --gap: 4vw;
-      --circle: max(80px, min(calc((90vw - 2 * var(--gap)) / 3), calc((100dvh - 340px) / 2)));
+      --circle: max(80px, min(calc((90vw - 2 * var(--gap)) / 3 * 0.9), calc((100dvh - 430px) / 2), 190px));
       width: calc(3 * var(--circle) + 2 * var(--gap));
       max-width: 100%;
       grid-template-columns: repeat(6, 1fr);
@@ -219,7 +219,7 @@
   @media (max-width: 600px) and (orientation: portrait){
     .rings-grid{
       --gap: 6vw;
-      --circle: max(80px, min(calc((90vw - var(--gap)) / 2), calc((100dvh - 360px) / 3)));
+      --circle: max(80px, min(calc((90vw - var(--gap)) / 2 * 0.9), calc((100dvh - 400px) / 3)));
       width: calc(2 * var(--circle) + var(--gap));
       grid-template-columns: repeat(2, 1fr);
       row-gap: 2vh;
