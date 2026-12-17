@@ -1,6 +1,6 @@
 {
  "version": 1,
- "savedAt": "2026-12-01T12:52:49.519Z",
+ "savedAt": "2026-12-17T13:13:04.119452Z",
  "meta": {
   "kicker": "Personal Toolkit",
   "kickerUrl": "https://github.com/shelleytaiwan/my-tools-entry",
@@ -177,6 +177,10 @@
       {
        "repo": "AI-Pronunciation-Assessment",
        "name": "AI 智能發音評測（上傳文字、錄音）"
+      },
+      {
+       "repo": "Chinese-news-talk",
+       "name": "中文新聞"
       }
      ]
     },
