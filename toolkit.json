@@ -390,6 +390,23 @@
           ]
         },
         {
+          "name": "VCE",
+          "items": [
+            {
+              "repo": "https://shelleytaiwan.github.io/Chinese-exam/vce/vce-cfl.html",
+              "name": "VCE CFL 第一語言"
+            },
+            {
+              "repo": "https://shelleytaiwan.github.io/Chinese-exam/vce/vce-csla.html",
+              "name": "VCE CSLA 第二語言進階"
+            },
+            {
+              "repo": "https://shelleytaiwan.github.io/Chinese-exam/vce/vce-csl.html",
+              "name": "VCE CSL 第二語言"
+            }
+          ]
+        },
+        {
           "name": "備考詞語、閱讀與寫作",
           "items": [
             {
