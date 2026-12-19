@@ -202,6 +202,10 @@
             {
               "repo": "typing",
               "name": "中文打字練習"
+            },
+            {
+              "repo": "https://shelleytaiwan.github.io/review-for-NP/self-study.html",
+              "name": "自主學習"
             }
           ]
         },
