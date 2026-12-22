@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "savedAt": "2026-12-17T13:13:04.119452Z",
+  "savedAt": "2026-12-22T15:12:09Z",
   "meta": {
     "kicker": "Personal Toolkit",
     "kickerUrl": "https://github.com/shelleytaiwan/my-tools-entry",
@@ -49,6 +49,10 @@
             {
               "repo": "esl_news_talk",
               "name": "ESL 新聞討論"
+            },
+            {
+              "repo": "https://shelleytaiwan.github.io/language-teaching-app/what-day-is-it.html",
+              "name": "今天什麼日"
             },
             {
               "repo": "word-cloud",
@@ -185,6 +189,10 @@
             {
               "repo": "Chinese-news-talk",
               "name": "中文新聞"
+            },
+            {
+              "repo": "https://shelleytaiwan.github.io/learning-toolkits/today-zh.html",
+              "name": "今天什麼日"
             }
           ]
         },
