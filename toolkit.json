@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "savedAt": "2026-12-22T15:12:09Z",
+  "savedAt": "2026-12-30T03:54:00Z",
   "meta": {
     "kicker": "Personal Toolkit",
     "kickerUrl": "https://github.com/shelleytaiwan/my-tools-entry",
@@ -571,6 +571,10 @@
         {
           "name": "旅行",
           "items": [
+            {
+              "repo": "https://shelleytaiwan.github.io/my-tools-entry/photo-map.html",
+              "name": "攝影足跡"
+            },
             {
               "repo": "travel-itinerary",
               "name": "旅程表生成器"
