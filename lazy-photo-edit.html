@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>懶人修圖</title>
+<style>
+:root{--bg:#f7f6f2;--ink:#1c1c1a;--sub:#6d6b64;--line:#d6d3c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:40px 20px 80px}
+h1{font-size:clamp(44px,10vw,76px);margin:0;letter-spacing:.06em;line-height:1.1}
+p{color:var(--sub);margin:8px 0}
+section{border-top:1px solid var(--ink);margin-top:32px;padding-top:16px}
+h2{font-size:18px;margin:0 0 12px}
+#drop{display:block;border:1px dashed var(--ink);padding:36px;text-align:center;cursor:pointer}
+#modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+button,.btn{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 14px;cursor:pointer;border-radius:2px}
+button.on,button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+canvas{width:100%;height:auto;display:block;margin-bottom:12px}
+input[type=range]{width:100%;accent-color:var(--ink)}
+#modes button{text-align:left;display:flex;flex-direction:column;justify-content:flex-start;gap:4px}
+#modes small{font-size:13px;line-height:1.5;opacity:.7}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>懶人修圖</h1>
+<p>原圖解析度 · 無損 PNG · 保留 EXIF · 強度自己決定</p>
+
+<section>
+  <label id="drop">點這裡選照片，或把照片拖進來<input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+  <p id="info"></p>
+</section>
+
+<section>
+  <h2>修圖模式（可複選）</h2>
+  <div id="modes"></div>
+  <p><button class="main" id="go" disabled>開始修圖</button></p>
+  <p id="status" role="status"></p>
+</section>
+
+<section id="result" hidden>
+  <canvas id="view"></canvas>
+  <label>強度 <b id="sv">50</b>%<input id="strength" type="range" min="0" max="100" value="50"></label>
+  <p>0% 就是原圖。覺得太過火就往左拉，不用重新修。</p>
+  <button id="peek">按住看原圖</button>
+  <button class="main" id="save">下載原尺寸 PNG</button>
+</section>
+<p style="text-align:center;margin-top:48px">Shelleytaiwan 製作 · 2027 · 請勿商用</p></main>
+
+<script>
+const MODES = [
+ [1,"暗部救援","提亮陰影和剪影，亮部盡量不動"],
+ [2,"極限重塑","輕度降噪＋銳利，讓畫面乾淨一點"],
+ [3,"超清銳利","加強邊緣和細部紋理"],
+ [4,"商業大片","電影感對比，亮部偏暖、暗部偏冷"],
+ [7,"風景增強","讓天空、水面、植物的淡色更鮮明"],
+ [8,"光線校正","照片太暗或太灰時，自動平衡曝光"],
+ [9,"底片轉正","把底片負片轉成正常顏色"],
+ [11,"夜景降噪","抹掉暗處的細小雜點"],
+ [12,"去霧除霾","去掉灰濛感，讓畫面通透"]
+];
+const $ = id => document.getElementById(id);
+const sel = new Set([1]);
+let file, src, exif, busy = false, peeking = false;
+
+const canvas = (w,h) => Object.assign(document.createElement('canvas'),{width:w,height:h});
+const ctx2d = c => c.getContext('2d',{colorSpace:'display-p3',willReadFrequently:true});
+function scaled(img,w,h){const c=canvas(w,h),x=ctx2d(c);x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);return c;}
+const pixels = c => ctx2d(c).getImageData(0,0,c.width,c.height,{colorSpace:'display-p3'});
+function fit(max){const k=Math.min(1,max/Math.max(src.width,src.height));return [Math.round(src.width*k),Math.round(src.height*k)];}
+
+MODES.forEach(([id,name,desc])=>{
+  const b=document.createElement('button');b.innerHTML=`<b>${name}</b><small>${desc}</small>`;b.className=sel.has(id)?'on':'';
+  b.onclick=()=>{sel.has(id)?sel.delete(id):sel.add(id);b.classList.toggle('on');ready();if(!$('result').hidden&&sel.size)show();};
+  $('modes').append(b);
+});
+function ready(){$('go').disabled=busy||!src||!sel.size;}
+
+async function load(f){
+  if(!f||busy)return;
+  try{
+    src=await createImageBitmap(f,{imageOrientation:'from-image'});
+    file=f;exif=readExif(new Uint8Array(await f.arrayBuffer()));
+    $('info').textContent=`${f.name}｜${src.width} × ${src.height}｜${exif?'已讀到 EXIF':'這張沒有 EXIF'}`;
+    $('result').hidden=true;$('status').textContent='';
+  }catch(e){src=null;$('info').textContent='讀不到這張照片，請用 JPG、PNG 或 WEBP。';}
+  ready();
+}
+$('file').onchange=e=>load(e.target.files[0]);
+$('drop').ondragover=e=>e.preventDefault();
+$('drop').ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0]);};
+
+// 依強度 s (0~1) 算出指定尺寸的成品
+function render(w,h,s){
+  const out=scaled(src,w,h), x=ctx2d(out);
+  if(s===0)return out;
+  const img=pixels(out), d=img.data;
+  const sharp=(sel.has(3)?.8:0)+(sel.has(2)?.4:0), noise=sel.has(11)||sel.has(2);
+  if(sharp||noise){
+    const o=d.slice(), row=w*4;
+    for(let y=1;y<h-1;y++)for(let px=1;px<w-1;px++){
+      const i=y*row+px*4;
+      for(let c=i;c<i+3;c++){
+        const avg=(o[c-4]+o[c+4]+o[c-row]+o[c+row]+o[c])/5, diff=o[c]-avg;
+        let v=o[c];
+        if(noise&&Math.abs(diff)<10)v-=diff*s;
+        else v+=diff*sharp*s;
+        d[c]=v;
+      }
+    }
+  }
+  const neg=sel.has(9)?levels():null;
+  const has=id=>sel.has(id);
+  // 依照片本身的最暗、最亮、平均亮度決定去霧和校正幅度
+  const st=stats();
+  const black=has(12)?st.lo*.9:has(8)?st.lo*.6:0;
+  const white=has(8)?Math.max(200,st.hi):255;
+  const mid=has(8)?Math.min(1.2,Math.max(.8,Math.log(.46)/Math.log(Math.max(.05,st.mean/255)))):1;
+  const lut=Float32Array.from({length:256},(_,v)=>{
+    let t=Math.min(1,Math.max(0,(v-black)/(white-black)));
+    t=Math.pow(t,mid);
+    if(has(4))t+=(t*t*(3-2*t)-t)*.5; // S 形曲線
+    return t*255;
+  });
+  const sat=1+(has(4)?.08:0)+(has(12)?.1:0);
+  for(let i=0;i<d.length;i+=4){
+    let r=d[i],g=d[i+1],b=d[i+2];
+    if(neg){r=neg(r,0);g=neg(g,1);b=neg(b,2);}
+    let R=lut[r|0],G=lut[g|0],B=lut[b|0];
+    let l=.3*R+.59*G+.11*B;
+    if(has(1)){const k=1-l/255, up=110*(l/255)*k*k*k+14*k*k*k*k;R+=up;G+=up;B+=up;l+=up;} // 只提暗部
+    if(has(4)){const k=(l-128)/128*8;R+=k;B-=k;} // 亮部偏暖、暗部偏冷
+    let q=sat;
+    if(has(7))q+=.4*(1-(Math.max(R,G,B)-Math.min(R,G,B))/255); // 淡的顏色加得多
+    R=l+(R-l)*q;G=l+(G-l)*q;B=l+(B-l)*q;
+    d[i]=d[i]+(R-d[i])*s;d[i+1]=d[i+1]+(G-d[i+1])*s;d[i+2]=d[i+2]+(B-d[i+2])*s;
+  }
+  x.putImageData(img,0,0);
+  return out;
+}
+function stats(){
+  const d=pixels(scaled(src,...fit(400))).data, a=[];
+  for(let i=0;i<d.length;i+=4)a.push(.3*d[i]+.59*d[i+1]+.11*d[i+2]);
+  a.sort((p,q)=>p-q);
+  return {lo:a[a.length*.01|0],hi:a[a.length*.99|0],mean:a.reduce((p,q)=>p+q,0)/a.length};
+}
+function levels(){
+  const d=pixels(scaled(src,...fit(400))).data;
+  const range=[0,1,2].map(c=>{const a=[];for(let i=c;i<d.length;i+=4)a.push(d[i]);a.sort((p,q)=>p-q);return [a[a.length*.01|0],a[a.length*.99|0]];});
+  return (v,c)=>255*(range[c][1]-v)/Math.max(1,range[c][1]-range[c][0]);
+}
+
+function show(){
+  const [w,h]=fit(1400), c=render(w,h,peeking?0:$('strength').value/100), v=$('view');
+  v.width=w;v.height=h;ctx2d(v).drawImage(c,0,0);
+}
+
+$('go').onclick=()=>{
+  busy=true;ready();
+  $('status').textContent='修圖中…';
+  setTimeout(()=>{
+    try{show();$('result').hidden=false;$('status').textContent='完成！拉一拉強度看看。';}
+    catch(e){$('status').textContent='處理失敗：'+e.message;}
+    busy=false;ready();
+  },30);
+};
+let t;
+$('strength').oninput=e=>{$('sv').textContent=e.target.value;clearTimeout(t);t=setTimeout(show,80);};
+const peek=v=>{peeking=v;show();};
+$('peek').onpointerdown=()=>peek(true);
+$('peek').onpointerup=$('peek').onpointerleave=()=>{if(peeking)peek(false);};
+
+$('save').onclick=()=>{
+  $('status').textContent='產生原尺寸檔案中，大照片要等幾秒…';
+  setTimeout(()=>{
+    try{
+      const c=render(src.width,src.height,$('strength').value/100);
+      c.toBlob(async blob=>{
+        if(!blob){$('status').textContent='照片太大，這台裝置無法輸出，請改用電腦。';return;}
+        let png=new Uint8Array(await blob.arrayBuffer());
+        if(exif)png=addExif(png,exif,c.width,c.height);
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(new Blob([png],{type:'image/png'}));
+        a.download=file.name.replace(/\.\w+$/,'')+'_修圖.png';a.click();
+        $('status').textContent=`已下載 ${c.width} × ${c.height}`;
+      },'image/png');
+    }catch(e){$('status').textContent='輸出失敗，照片可能太大，請改用電腦。';}
+  },50);
+};
+
+// ---- EXIF ----
+const str=(b,i,n)=>String.fromCharCode(...b.subarray(i,i+n));
+function readExif(b){
+  const v=new DataView(b.buffer);
+  if(b[0]===0xFF&&b[1]===0xD8){
+    for(let i=2;i+4<b.length&&b[i]===0xFF&&b[i+1]!==0xDA;i+=2+v.getUint16(i+2))
+      if(b[i+1]===0xE1&&str(b,i+4,4)==='Exif')return b.slice(i+10,i+2+v.getUint16(i+2));
+  }else if(b[0]===0x89){
+    for(let i=8;i+8<b.length;i+=12+v.getUint32(i))
+      if(str(b,i+4,4)==='eXIf')return b.slice(i+8,i+8+v.getUint32(i));
+  }else if(str(b,0,4)==='RIFF'){
+    for(let i=12;i+8<b.length;){
+      const n=v.getUint32(i+4,true);
+      if(str(b,i,4)==='EXIF'){const e=b.slice(i+8,i+8+n);return str(e,0,4)==='Exif'?e.slice(6):e;}
+      i+=8+n+(n&1);
+    }
+  }
+  return null;
+}
+// 方向改成 1（畫面已轉正），尺寸標籤同步更新
+function fixTags(t,w,h){
+  const v=new DataView(t.buffer), le=t[0]===0x49;
+  const walk=off=>{
+    const n=v.getUint16(off,le);
+    for(let k=0;k<n;k++){
+      const e=off+2+k*12, tag=v.getUint16(e,le), short=v.getUint16(e+2,le)===3;
+      const set=x=>short?v.setUint16(e+8,x,le):v.setUint32(e+8,x,le);
+      if(tag===0x112)set(1);
+      if(tag===0xA002)set(w);
+      if(tag===0xA003)set(h);
+      if(tag===0x8769)walk(v.getUint32(e+8,le));
+    }
+  };
+  try{walk(v.getUint32(4,le));}catch(e){}
+}
+function crc(b){let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xEDB88320&-(c&1));}return ~c>>>0;}
+function addExif(png,data,w,h){
+  const t=data.slice();fixTags(t,w,h);
+  const chunk=new Uint8Array(t.length+12), v=new DataView(chunk.buffer);
+  v.setUint32(0,t.length);chunk.set([101,88,73,102],4);chunk.set(t,8);
+  v.setUint32(t.length+8,crc(chunk.subarray(4,t.length+8)));
+  const out=new Uint8Array(png.length+chunk.length);
+  out.set(png.subarray(0,33));out.set(chunk,33);out.set(png.subarray(33),33+chunk.length);
+  return out;
+}
+</script>
+</body>
+</html>
