@@ -13,17 +13,19 @@ main{width:min(80vw,1500px);margin:auto;padding:56px 0 88px}
 h1{font-size:clamp(44px,10vw,76px);margin:0;letter-spacing:.06em;line-height:1.1}
 p{color:var(--sub);margin:8px 0}
 section{border-top:1px solid var(--ink);margin-top:40px;padding-top:20px}
-h2{font-size:18px;margin:0 0 12px}
+h2{font-size:22px;margin:0 0 16px}
 #drop{display:block;border:1px dashed var(--ink);padding:36px;text-align:center;cursor:pointer}
-#modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-@media(max-width:700px){#modes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}}
+#modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:700px){#modes{grid-template-columns:repeat(2,1fr);gap:12px}}
 button,.btn{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 14px;cursor:pointer;border-radius:2px}
 button.on,button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:disabled{opacity:.4;cursor:default}
 canvas{width:100%;height:auto;display:block;margin-bottom:12px}
 input[type=range]{width:100%;accent-color:var(--ink)}
-#modes button{text-align:left;display:flex;flex-direction:column;justify-content:flex-start;gap:4px}
-#modes small{font-size:13px;line-height:1.5;opacity:.7}
+#modes button{text-align:left;display:flex;flex-direction:column;justify-content:flex-start;gap:8px;padding:24px 26px;min-height:118px}
+#modes b{font-size:21px;line-height:1.35}
+#modes small{font-size:16px;line-height:1.6;opacity:.75}
+@media(max-width:700px){#modes button{padding:18px;min-height:104px}#modes b{font-size:19px}#modes small{font-size:15px}}
 [hidden]{display:none!important}
 </style>
 </head>
