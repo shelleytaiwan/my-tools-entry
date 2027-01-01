@@ -531,6 +531,10 @@
             {
               "repo": "icon-creator",
               "name": "圖標生成器"
+            },
+            {
+              "repo": "https://shelleytaiwan.github.io/my-tools-entry/lazy-photo-edit.html",
+              "name": "懶人修圖"
             }
           ]
         },
