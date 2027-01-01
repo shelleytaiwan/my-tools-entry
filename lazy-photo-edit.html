@@ -8,13 +8,15 @@
 :root{--bg:#f7f6f2;--ink:#1c1c1a;--sub:#6d6b64;--line:#d6d3c9}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:40px 20px 80px}
+main{width:min(80vw,1500px);margin:auto;padding:56px 0 88px}
+@media(max-width:700px){main{width:92vw;padding:36px 0 64px}}
 h1{font-size:clamp(44px,10vw,76px);margin:0;letter-spacing:.06em;line-height:1.1}
 p{color:var(--sub);margin:8px 0}
-section{border-top:1px solid var(--ink);margin-top:32px;padding-top:16px}
+section{border-top:1px solid var(--ink);margin-top:40px;padding-top:20px}
 h2{font-size:18px;margin:0 0 12px}
 #drop{display:block;border:1px dashed var(--ink);padding:36px;text-align:center;cursor:pointer}
-#modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+#modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+@media(max-width:700px){#modes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}}
 button,.btn{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 14px;cursor:pointer;border-radius:2px}
 button.on,button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:disabled{opacity:.4;cursor:default}
