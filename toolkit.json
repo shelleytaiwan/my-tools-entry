@@ -51,7 +51,7 @@
        "name": "ESL 新聞討論"
       },
       {
-       "repo": "https://shelleytaiwan.github.io/language-teaching-app/what-day-is-it.html",
+       "repo": "https://github.com/shelleytaiwan/language-teaching-app/upload/main",
        "name": "今天什麼日"
       },
       {
@@ -200,7 +200,7 @@
        "name": "中文新聞"
       },
       {
-       "repo": "https://shelleytaiwan.github.io/learning-toolkits/today-zh.html",
+       "repo": "https://github.com/shelleytaiwan/learning-toolkits/upload/main",
        "name": "今天什麼日"
       }
      ]
@@ -221,7 +221,7 @@
        "name": "中文打字練習"
       },
       {
-       "repo": "https://shelleytaiwan.github.io/review-for-NP/self-study.html",
+       "repo": "https://github.com/shelleytaiwan/review-for-NP/upload/main",
        "name": "自主學習"
       }
      ]
@@ -410,15 +410,15 @@
      "name": "VCE",
      "items": [
       {
-       "repo": "https://shelleytaiwan.github.io/Chinese-exam/vce/vce-cfl.html",
+       "repo": "https://github.com/shelleytaiwan/Chinese-exam/upload/main/vce",
        "name": "VCE CFL 第一語言"
       },
       {
-       "repo": "https://shelleytaiwan.github.io/Chinese-exam/vce/vce-csla.html",
+       "repo": "https://github.com/shelleytaiwan/Chinese-exam/upload/main/vce",
        "name": "VCE CSLA 第二語言進階"
       },
       {
-       "repo": "https://shelleytaiwan.github.io/Chinese-exam/vce/vce-csl.html",
+       "repo": "https://github.com/shelleytaiwan/Chinese-exam/upload/main/vce",
        "name": "VCE CSL 第二語言"
       }
      ]
@@ -542,7 +542,7 @@
        "name": "圖標生成器"
       },
       {
-       "repo": "https://shelleytaiwan.github.io/my-tools-entry/lazy-photo-edit.html",
+       "repo": "https://github.com/shelleytaiwan/my-tools-entry/upload/main",
        "name": "懶人修圖"
       }
      ]
@@ -585,7 +585,7 @@
      "name": "旅行",
      "items": [
       {
-       "repo": "https://shelleytaiwan.github.io/my-tools-entry/photo-map.html",
+       "repo": "https://github.com/shelleytaiwan/my-tools-entry/upload/main",
        "name": "攝影足跡"
       },
       {
