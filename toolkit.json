@@ -81,6 +81,10 @@
       {
        "repo": "flash-card-race",
        "name": "閃卡搶答生成"
+      },
+      {
+       "repo": "teaching-authentic-materials",
+       "name": "真實語料轉課件"
       }
      ]
     },
