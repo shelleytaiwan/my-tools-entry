@@ -85,6 +85,10 @@
       {
        "repo": "teaching-authentic-materials",
        "name": "真實語料轉課件"
+      },
+      {
+       "repo": "https://github.com/shelleytaiwan/learning-toolkits/upload/main",
+       "name": "分級閱讀"
       }
      ]
     },
