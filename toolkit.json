@@ -90,6 +90,10 @@
       {
        "repo": "https://github.com/shelleytaiwan/text-to-speech/upload/main",
        "name": "G版"
+      },
+      {
+       "repo": "https://gemini.google.com/share/3ed3d473af7837cb372c3bb75f6b68e0?skid=1e4c85c6-1757-4154-80f3-ae7c803da139",
+       "name": "C版"
       }
      ]
     }
